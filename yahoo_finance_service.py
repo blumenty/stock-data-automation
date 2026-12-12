@@ -282,7 +282,11 @@ class YahooFinanceService:
 
     def _parse_response(self, data: Dict, symbol: str) -> List[StockData]:
         result = data['chart']['result'][0]
-        timestamps = result['timestamp']
+        # Yahoo omits 'timestamp' entirely when it has no bars for the period
+        timestamps = result.get('timestamp')
+        if not timestamps:
+            log.warning(f'⚠️  Yahoo returned no price bars for {symbol}')
+            return []
         quotes = result['indicators']['quote'][0]
 
         opens   = quotes.get('open',   [])

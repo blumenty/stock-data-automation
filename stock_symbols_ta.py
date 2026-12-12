@@ -39,7 +39,7 @@ TA125_STOCKS = [
     # Construction & Industrial (18)
     'SPEN.TA', 'SKBN.TA', 'ASHG.TA', 'DIMRI.TA', 'DNYA.TA', 'AMRM.TA',
     'INRM.TA', 'DANE.TA', 'PRSK.TA', 'ELTR.TA', 'ILCO.TA', 'ISHI.TA',
-    'ELCO.TA', 'ECP.TA', 'BSEN.TA', 'TRPZ.TA', 'ACRO.TA', 'DELG.TA',
+    'ELCO.TA', 'ECP.TA', 'BSEN.TA', 'TRPZ.TA', 'DELG.TA',
 
     # Other Industries (5)
     'ICL.TA', 'ELAL.TA', 'ARYT.TA', 'PLRM.TA', 'ACKR.TA',
@@ -78,10 +78,11 @@ SME60_STOCKS = [
     'LUZN.TA', 'NAWI.TA', 'LEVI.TA', 'ISI.TA',
 ]
 
-# Other TA stocks - 4 Stocks (updated: 2026-03-10)
+# Other TA stocks - 8 Stocks (updated: 2026-12-12)
 TA_OTHERS_STOCKS = [
-    # Other non TA-125 Stocks of interest (4)
+    # Other non TA-125 Stocks of interest (8)
     'AGRD.TA', 'IMCO.TA', 'ARDM.TA', 'ALAR.TA',
+    'TDHR.TA', 'AVSR.TA', 'BGRA.TA', 'DRTS.TA',
 ]
 
 # Official TA-Remainings (Yeter) Index - 84 Stocks (updated: 2026-03-10)
