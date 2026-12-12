@@ -36,10 +36,13 @@ TA125_STOCKS = [
     'SAE.TA', 'RMLI.TA', 'FOX.TA', 'YHNF.TA', 'RTLS.TA', 'OPK.TA',
     'CRSM.TA', 'NTML.TA', 'MAXO.TA', 'DLTI.TA', 'STRS.TA', 'DLEA.TA',
 
-    # Construction & Industrial (18)
+    # Construction & Industrial (17)
     'SPEN.TA', 'SKBN.TA', 'ASHG.TA', 'DIMRI.TA', 'DNYA.TA', 'AMRM.TA',
     'INRM.TA', 'DANE.TA', 'PRSK.TA', 'ELTR.TA', 'ILCO.TA', 'ISHI.TA',
     'ELCO.TA', 'ECP.TA', 'BSEN.TA', 'TRPZ.TA', 'DELG.TA',
+
+    # Joined TA-125 in the November 2026 index update (5)
+    'TDHR.TA', 'AVSR.TA', 'BGRA.TA', 'DRTS.TA', 'AFHL.TA',
 
     # Other Industries (5)
     'ICL.TA', 'ELAL.TA', 'ARYT.TA', 'PLRM.TA', 'ACKR.TA',
@@ -51,8 +54,8 @@ SME60_STOCKS = [
     'TLSY.TA', 'AUDC.TA', 'ALLT.TA', 'PERI.TA', 'QLTU.TA', 'ANLT.TA',
     'ARD.TA', 'ORBI.TA', 'CMDR.TA', 'MLTH.TA', 'HIPR.TA',
 
-    # Industrial & Manufacturing (10)
-    'FBRT.TA', 'PLSN.TA', 'ASHO.TA', 'TDRN.TA', 'AFHL.TA', 'TATT.TA',
+    # Industrial & Manufacturing (9)
+    'FBRT.TA', 'PLSN.TA', 'ASHO.TA', 'TDRN.TA', 'TATT.TA',
     'PLRM.TA', 'ELWS.TA', 'TPGM.TA', 'RPOL.TA',
 
     # Financial Services (9)
@@ -78,11 +81,10 @@ SME60_STOCKS = [
     'LUZN.TA', 'NAWI.TA', 'LEVI.TA', 'ISI.TA',
 ]
 
-# Other TA stocks - 8 Stocks (updated: 2026-12-12)
+# Other TA stocks - 4 Stocks (updated: 2026-12-12)
 TA_OTHERS_STOCKS = [
-    # Other non TA-125 Stocks of interest (8)
+    # Other non TA-125 Stocks of interest (4)
     'AGRD.TA', 'IMCO.TA', 'ARDM.TA', 'ALAR.TA',
-    'TDHR.TA', 'AVSR.TA', 'BGRA.TA', 'DRTS.TA',
 ]
 
 # Official TA-Remainings (Yeter) Index - 84 Stocks (updated: 2026-03-10)
