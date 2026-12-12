@@ -45,8 +45,12 @@ class PolygonIOService:
     request_count = 0
     last_request_time = None
     
+    # Polygon marks the most recent days 'DELAYED' on the free plan; the bars are valid
+    VALID_STATUSES = ('OK', 'DELAYED')
+
     def __init__(self):
         self.session = requests.Session()
+        self._us_end_date = None  # Fixed for the whole run so all symbols end on the same day
     
     def _weekday_name(self, weekday: int) -> str:
         """Get weekday name (exact same as Dart)"""
@@ -110,7 +114,7 @@ class PolygonIOService:
     
     def _get_last_complete_trading_day(self, symbol: str) -> datetime:
         """Get last complete trading day (exact same logic as Dart)"""
-        now = datetime.now()
+        now = datetime.utcnow()
         is_us_market = self._is_us_market_symbol(symbol)
         
         current = now
@@ -118,10 +122,10 @@ class PolygonIOService:
             if self._is_trading_day(current, is_us_market):
                 # Check if market has closed
                 if is_us_market:
-                    # US market closes at 4:00 PM ET (simplified)
-                    market_close_hour = 16
+                    # US market closes at 20:00/21:00 UTC (summer/winter); 22 leaves a margin
+                    market_close_hour = 22
                 else:
-                    # TASE closes at 5:25 PM Israel time (simplified)
+                    # TASE closes by 15:30 UTC; 17 leaves a margin
                     market_close_hour = 17
                 
                 if current.hour >= market_close_hour or current.date() < now.date():
@@ -152,7 +156,12 @@ class PolygonIOService:
             self._apply_rate_limit()
             
             # Calculate date range
-            end_date = self._get_last_complete_trading_day(symbol)
+            if self._is_us_market_symbol(symbol):
+                if self._us_end_date is None:
+                    self._us_end_date = self._get_last_complete_trading_day(symbol)
+                end_date = self._us_end_date
+            else:
+                end_date = self._get_last_complete_trading_day(symbol)
             start_date = self._calculate_start_date(end_date, days)
             
             formatted_start_date = self._format_date_for_api(start_date)
@@ -184,7 +193,7 @@ class PolygonIOService:
             
             data = response.json()
             
-            if data.get('status') != 'OK' or not data.get('results'):
+            if data.get('status') not in self.VALID_STATUSES or not data.get('results'):
                 log.error(f'❌ Polygon.io API error for {symbol}: {data.get("status", "Unknown")}')
                 return None
             
@@ -247,7 +256,7 @@ class PolygonIOService:
     
     def _parse_polygon_response(self, data: Dict, symbol: str) -> List[StockData]:
         """Parse Polygon.io response (exact same as Dart)"""
-        if data['status'] != 'OK' or data['results'] is None:
+        if data['status'] not in self.VALID_STATUSES or data['results'] is None:
             log.error(f'❌ Polygon.io API returned error status: {data["status"]}')
             return []
         

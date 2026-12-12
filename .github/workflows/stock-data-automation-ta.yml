@@ -55,6 +55,8 @@ jobs:
         git config --local user.name "GitHub Action"
         git add data/*.csv data/*.json
         git diff --staged --quiet || git commit -m "Update TA stock data (TA125+SME60+Others+Remainings, ETF IL) - $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
+        # Another job may have saved data meanwhile; add ours on top of it
+        git pull --rebase -X theirs origin main
         git push
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
