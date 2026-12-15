@@ -2,8 +2,8 @@ name: Weekly Earnings & Dividends
 
 on:
   schedule:
-    # Run every Sunday at 12:00 PM UTC
-    - cron: '0 12 * * 0,3'
+    # Run every Sunday and Wednesday at 12:37 PM UTC
+    - cron: '37 12 * * 0,3'
   workflow_dispatch: # Allow manual trigger
 
 jobs:

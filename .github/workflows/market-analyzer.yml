@@ -2,8 +2,8 @@ name: Market Analyzer
 
 on:
   schedule:
-    # Run at 04:00 AM UTC daily (after US market close)
-    - cron: '0 4 * * *'
+    # Run at 04:17 AM UTC daily (after US market close; off the hour to reduce GitHub scheduling delays)
+    - cron: '17 4 * * *'
   workflow_dispatch:  # Allow manual trigger
 
 jobs:

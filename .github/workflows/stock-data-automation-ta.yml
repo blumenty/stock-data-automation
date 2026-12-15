@@ -2,8 +2,8 @@ name: TA Stock Data Automation
 
 on:
   schedule:
-    # Run at 5 PM UTC daily (Mo-Fr = TASE trading days, triggers Mo-Fr UTC)
-    - cron: '0 17 * * 1-5'
+    # Run at 5:13 PM UTC daily (Mo-Fr = TASE trading days, triggers Mo-Fr UTC)
+    - cron: '13 17 * * 1-5'
   workflow_dispatch: # Allow manual trigger
   push:
     branches: [ main ]
