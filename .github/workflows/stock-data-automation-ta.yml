@@ -72,3 +72,11 @@ jobs:
 
         retention-days: 30
 
+    - name: Check latest trading day is complete
+      run: |
+        status=$(python -c "import json; print(json.load(open('data/download_status.json')).get('status'))")
+        python -c "import json; print(json.dumps(json.load(open('data/download_status.json')).get('latest_day_coverage'), indent=2))"
+        if [ "$status" != "success" ]; then
+          echo "::error title=Latest trading day incomplete::Data was saved, but most symbols are missing the latest trading day. Re-run this workflow later."
+          exit 1
+        fi

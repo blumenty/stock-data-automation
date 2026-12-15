@@ -52,6 +52,25 @@ class StockDataAutomation:
             log.error(f'❌ Error saving {market_name} data to {filepath}: {e}')
             raise
 
+    # A run counts as incomplete when fewer than this share of symbols
+    # have a bar for the most recent trading day any symbol has.
+    MIN_LATEST_DAY_COVERAGE = 0.8
+
+    @staticmethod
+    def latest_day_coverage(stock_data: Dict[str, List[StockData]]) -> Dict:
+        """How many symbols have a bar for the newest date in the data set."""
+        last_dates = {s: max(d.date for d in rows).date() for s, rows in stock_data.items() if rows}
+        if not last_dates:
+            return {'latest_day': None, 'symbols_with_latest_day': 0, 'symbols': 0, 'coverage': 0.0}
+        latest = max(last_dates.values())
+        have = sum(1 for d in last_dates.values() if d == latest)
+        return {
+            'latest_day': latest.isoformat(),
+            'symbols_with_latest_day': have,
+            'symbols': len(last_dates),
+            'coverage': round(have / len(last_dates), 3),
+        }
+
     def download_market_data(self, symbols: List[str], market_name: str) -> Dict[str, List[StockData]]:
         """Download data for all symbols using Yahoo Finance"""
         log.info(f'🚀 Starting {market_name} download for {len(symbols)} symbols...')
@@ -102,13 +121,29 @@ class StockDataAutomation:
             log.info(f'📊 Top ETFs IL (Yahoo Finance): {len(etf_data)} symbols')
             log.info(f'⏱️ Total duration: {duration}')
 
-            self.create_status_file(ta_data, etf_data, start_time, end_time)
+            coverage = {
+                'ta': self.latest_day_coverage(ta_data),
+                'etf_il': self.latest_day_coverage(etf_data),
+            }
+            complete = True
+            for name, c in coverage.items():
+                log.info(f'📅 {name}: {c["symbols_with_latest_day"]}/{c["symbols"]} symbols '
+                         f'have the latest day ({c["latest_day"]})')
+                if c['symbols'] and c['coverage'] < self.MIN_LATEST_DAY_COVERAGE:
+                    complete = False
+                    msg = (f'{name}: only {c["symbols_with_latest_day"]}/{c["symbols"]} symbols '
+                           f'have data for {c["latest_day"]} (Yahoo had not finished that day yet)')
+                    log.warning(f'⚠️  {msg}')
+                    print(f'::warning title=Latest trading day incomplete::{msg}')
+
+            self.create_status_file(ta_data, etf_data, start_time, end_time, coverage, complete)
 
         except Exception as e:
             log.error(f'❌ Daily download failed: {e}')
             raise
 
-    def create_status_file(self, ta_data: Dict, etf_data: Dict, start_time: datetime, end_time: datetime):
+    def create_status_file(self, ta_data: Dict, etf_data: Dict, start_time: datetime, end_time: datetime,
+                           coverage: Dict = None, complete: bool = True):
         """Create a status file for monitoring"""
         status_file = os.path.join(self.output_dir, 'download_status.json')
         status = {
@@ -118,7 +153,8 @@ class StockDataAutomation:
             'ta_symbols': len(ta_data),
             'etf_il_symbols': len(etf_data),
             'total_symbols': len(ta_data) + len(etf_data),
-            'status': 'success',
+            'status': 'success' if complete else 'incomplete',
+            'latest_day_coverage': coverage or {},
             'services': {
                 'ta_service': 'Yahoo Finance',
                 'etf_il_service': 'Yahoo Finance',

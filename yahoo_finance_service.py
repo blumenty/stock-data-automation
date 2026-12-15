@@ -280,44 +280,135 @@ class YahooFinanceService:
     # Response parsing  (UTC-safe — mirrors Dart implementation)
     # -----------------------------------------------------------------------
 
+    FIELDS = ('open', 'high', 'low', 'close', 'volume')
+
     def _parse_response(self, data: Dict, symbol: str) -> List[StockData]:
+        records, _ = self._parse_response_with_partials(data, symbol)
+        return records
+
+    def _parse_response_with_partials(self, data: Dict, symbol: str):
+        """Return (complete records, {date: partial row dict}).
+
+        A partial row is a bar where Yahoo left at least one of
+        open/high/low/close/volume empty (it fills TASE bars in late).
+        """
         result = data['chart']['result'][0]
         # Yahoo omits 'timestamp' entirely when it has no bars for the period
         timestamps = result.get('timestamp')
         if not timestamps:
             log.warning(f'⚠️  Yahoo returned no price bars for {symbol}')
-            return []
+            return [], {}
         quotes = result['indicators']['quote'][0]
-
-        opens   = quotes.get('open',   [])
-        highs   = quotes.get('high',   [])
-        lows    = quotes.get('low',    [])
-        closes  = quotes.get('close',  [])
-        volumes = quotes.get('volume', [])
+        cols = {f: quotes.get(f) or [] for f in self.FIELDS}
 
         out: List[StockData] = []
+        partials: Dict[date, Dict] = {}
         for i in range(len(timestamps)):
-            if (opens[i] is None or highs[i] is None or
-                    lows[i] is None or closes[i] is None or volumes[i] is None or
-                    opens[i] <= 0 or closes[i] <= 0):
-                continue
+            row = {f: (cols[f][i] if i < len(cols[f]) else None) for f in self.FIELDS}
             # Parse timestamp as UTC then build a naive calendar date
             # (mirrors Dart: DateTime.fromMillisecondsSinceEpoch(..., isUtc: true))
             raw_utc = datetime.utcfromtimestamp(timestamps[i])
             calendar_date = datetime(raw_utc.year, raw_utc.month, raw_utc.day)
 
+            missing = [f for f in self.FIELDS if row[f] is None]
+            if missing or row['open'] <= 0 or row['close'] <= 0:
+                why = f'missing {", ".join(missing)}' if missing else 'non-positive open/close'
+                log.info(f'🕳️  {symbol} {calendar_date.date()}: skipped bar ({why}) {row}')
+                partials[calendar_date.date()] = row
+                continue
+
             out.append(StockData(
                 symbol=symbol,
                 date=calendar_date,
-                open=float(opens[i]),
-                high=float(highs[i]),
-                low=float(lows[i]),
-                close=float(closes[i]),
-                volume=int(volumes[i]),
+                open=float(row['open']),
+                high=float(row['high']),
+                low=float(row['low']),
+                close=float(row['close']),
+                volume=int(row['volume']),
             ))
 
         log.info(f'🔍 Parsed {len(out)} valid records from {len(timestamps)} raw timestamps for {symbol}')
-        return out
+        return out, partials
+
+    def _rebuild_day_from_intraday(self, symbol: str, day: date,
+                                   partial: Optional[Dict]) -> Optional[StockData]:
+        """Build the daily bar for `day` from Yahoo's hourly bars.
+
+        Yahoo sometimes publishes a TASE daily bar with an empty field until
+        hours after the session. Values the daily bar does have are kept;
+        only the missing ones are filled from the hourly bars.
+        """
+        start = datetime(day.year, day.month, day.day)
+        params = {
+            'period1': str(int((start - datetime(1970, 1, 1)).total_seconds())),
+            'period2': str(int((start + timedelta(days=1) - datetime(1970, 1, 1)).total_seconds())),
+            'interval': '60m',
+            'includePrePost': 'false',
+            'crumb': self._crumb or self._random_crumb(),
+        }
+        self._rate_limit()
+        resp = self._execute_with_retry(f'{self.BASE_URL}/{symbol}', params)
+        if resp is None or resp.status_code != 200:
+            log.warning(f'⚠️  {symbol} {day}: hourly fallback failed '
+                        f'(HTTP {resp.status_code if resp is not None else "none"})')
+            return None
+        try:
+            result = resp.json()['chart']['result'][0]
+            ts = result.get('timestamp') or []
+            q = result['indicators']['quote'][0]
+        except (KeyError, IndexError, TypeError, ValueError):
+            log.warning(f'⚠️  {symbol} {day}: hourly fallback returned no usable data')
+            return None
+
+        bars = []
+        for i, t in enumerate(ts):
+            if datetime.utcfromtimestamp(t).date() != day:
+                continue
+            bars.append({f: (q.get(f) or [None] * len(ts))[i] for f in self.FIELDS})
+
+        opens  = [b['open'] for b in bars if b['open'] is not None and b['open'] > 0]
+        highs  = [b['high'] for b in bars if b['high'] is not None]
+        lows   = [b['low'] for b in bars if b['low'] is not None]
+        closes = [b['close'] for b in bars if b['close'] is not None and b['close'] > 0]
+        vols   = [b['volume'] for b in bars if b['volume'] is not None]
+        hourly = {
+            'open':   opens[0] if opens else None,
+            'high':   max(highs) if highs else None,
+            'low':    min(lows) if lows else None,
+            'close':  closes[-1] if closes else None,
+            'volume': sum(vols) if vols else None,
+        }
+
+        partial = partial or {}
+        merged = {}
+        for f in self.FIELDS:
+            v = partial.get(f)
+            if v is None or (f in ('open', 'close') and v <= 0):
+                v = hourly[f]
+            merged[f] = v
+        # Keep high/low consistent with whatever came from the hourly bars
+        if None not in (merged['high'], merged['low'], merged['open'], merged['close']):
+            merged['high'] = max(merged['high'], merged['open'], merged['close'])
+            merged['low'] = min(merged['low'], merged['open'], merged['close'])
+
+        missing = [f for f in self.FIELDS if merged[f] is None]
+        if missing:
+            log.warning(f'⚠️  {symbol} {day}: still missing {", ".join(missing)} '
+                        f'after hourly fallback ({len(bars)} hourly bars)')
+            return None
+
+        filled = [f for f in self.FIELDS if partial.get(f) is None]
+        log.info(f'🩹 {symbol} {day}: rebuilt from {len(bars)} hourly bars '
+                 f'(filled: {", ".join(filled)})')
+        return StockData(
+            symbol=symbol,
+            date=datetime(day.year, day.month, day.day),
+            open=float(merged['open']),
+            high=float(merged['high']),
+            low=float(merged['low']),
+            close=float(merged['close']),
+            volume=int(merged['volume']),
+        )
 
     # -----------------------------------------------------------------------
     # Public API
@@ -362,7 +453,15 @@ class YahooFinanceService:
             log.error(f'❌ Empty/error response for {symbol}')
             return None
 
-        records = self._parse_response(data, symbol)
+        records, partials = self._parse_response_with_partials(data, symbol)
+        # If the latest completed trading day is missing or incomplete,
+        # rebuild it from hourly bars instead of silently dropping it.
+        # (A day with no bar at all, e.g. a holiday, has no hourly bars
+        # either, so this just logs and moves on.)
+        if records and not any(r.date.date() == last_day for r in records):
+            rebuilt = self._rebuild_day_from_intraday(symbol, last_day, partials.get(last_day))
+            if rebuilt:
+                records.append(rebuilt)
         trading = [r for r in records if self._is_trading_day(r.date.date(), is_il)]
         trading.sort(key=lambda x: x.date)
         result = trading[-days:] if len(trading) > days else trading
