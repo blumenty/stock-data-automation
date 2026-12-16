@@ -1,20 +1,20 @@
 {
-  "last_update": "2026-12-15T13:21:10.989677",
-  "start_time": "2026-12-15T12:48:50.140074",
-  "duration_seconds": 1940.849603,
+  "last_update": "2026-12-16T08:54:01.986435",
+  "start_time": "2026-12-16T08:04:35.193276",
+  "duration_seconds": 2966.793159,
   "ta_symbols": 266,
   "etf_il_symbols": 16,
   "total_symbols": 282,
   "status": "success",
   "latest_day_coverage": {
     "ta": {
-      "latest_day": "2026-12-14",
-      "symbols_with_latest_day": 266,
+      "latest_day": "2026-12-15",
+      "symbols_with_latest_day": 265,
       "symbols": 266,
-      "coverage": 1.0
+      "coverage": 0.996
     },
     "etf_il": {
-      "latest_day": "2026-12-14",
+      "latest_day": "2026-12-15",
       "symbols_with_latest_day": 15,
       "symbols": 16,
       "coverage": 0.938
