@@ -1,31 +1,27 @@
 {
-  "last_update": "2026-12-17T14:36:14.631648",
-  "start_time": "2026-12-17T11:49:54.594862",
-  "duration_seconds": 9980.036786,
-  "ta125_symbols": 0,
-  "sp500_symbols": 547,
-  "etf_symbols": 105,
-  "total_symbols": 652,
+  "last_update": "2026-12-17T21:42:43.992741",
+  "start_time": "2026-12-17T21:12:44.913701",
+  "duration_seconds": 1799.07904,
+  "ta_symbols": 267,
+  "etf_il_symbols": 16,
+  "total_symbols": 283,
   "status": "success",
-  "services": {
-    "ta125_service": "Yahoo Finance",
-    "sp500_service": "Polygon.io",
-    "etf_service": "Polygon.io",
-    "polygon_health": {
-      "isHealthy": true,
-      "responseTime": 195.11800000000002,
-      "status": "Connected",
-      "apiLimitRemaining": null,
-      "testSymbol": "AAPL"
+  "latest_day_coverage": {
+    "ta": {
+      "latest_day": "2026-12-17",
+      "symbols_with_latest_day": 263,
+      "symbols": 267,
+      "coverage": 0.985
     },
-    "yahoo_health": {
-      "status": "Available",
-      "service": "Yahoo Finance"
+    "etf_il": {
+      "latest_day": "2026-12-17",
+      "symbols_with_latest_day": 16,
+      "symbols": 16,
+      "coverage": 1.0
     }
   },
-  "api_info": {
-    "polygon_api_key_present": true,
-    "polygon_rate_limit": "5 requests/minute (free tier) with 12s minimum delays",
-    "yahoo_rate_limit": "15 requests/minute with 25-30s delays"
+  "services": {
+    "ta_service": "Yahoo Finance",
+    "etf_il_service": "Yahoo Finance"
   }
 }
