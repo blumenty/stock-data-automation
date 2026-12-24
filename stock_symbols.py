@@ -66,7 +66,7 @@ SP500_STOCKS = [
 'DRI', 'DVA', 'CIEN', 'DECK', 'DE', 'DELL', 'DAL', 'DVN', 'DXCM', 'FANG',
 'DLR', 'DG', 'DLTR', 'D', 'DPZ', 'DASH', 'DOV', 'DOW', 'DHI', 'DTE',
 'DUK', 'DD', 'ETN', 'EBAY', 'ECL', 'EIX', 'EW', 'FERG', 'ELV', 'EMR',
-'ETR', 'EOG', 'EQT', 'EFX', 'EQIX', 'EQR', 'ERIE', 'ESS', 'EL',
+'ETR', 'EOG', 'EQT', 'EFX', 'EQIX', 'ERIE', 'ESS', 'EL',
 'ES', 'EXC', 'EXPE', 'EXPD', 'EXR', 'XOM', 'FFIV', 'FDS', 'FICO', 'FAST',
 'FRT', 'FDX', 'FIS', 'FITB', 'FSLR', 'FE', 'CPAY', 'F', 'FTNT', 'FTV',
 'FOXA', 'FOX', 'BEN', 'FCX', 'GRMN', 'IT', 'GE', 'GEV', 'GEHC', 'GEN',
@@ -75,7 +75,7 @@ SP500_STOCKS = [
 'HD', 'HON', 'HRL', 'HST', 'HWM', 'HPQ', 'HUBB', 'HUM', 'HBAN', 'HII',
 'IBM', 'IEX', 'IDXX', 'ITW', 'INCY', 'IR', 'PODD', 'INTC', 'ICE', 'IFF',
 'IP', 'SNDK', 'INTU', 'ISRG', 'IVZ', 'INVH', 'IQV', 'IRM', 'JBHT', 'JBL',
-'JKHY', 'J', 'JNJ', 'JCI', 'JPM', 'DDOG', 'KVUE', 'KEY', 'KEYS',
+'JKHY', 'J', 'JNJ', 'JCI', 'JPM', 'DDOG', 'KVUE', 'KEY', 'KEYS', 'ECHO',
 'KMB', 'KIM', 'KMI', 'KKR', 'KLAC', 'KHC', 'KR', 'LHX', 'LH', 'LRCX',
 'COHR', 'LVS', 'LDOS', 'LEN', 'LLY', 'LIN', 'LYV', 'CRH', 'LMT', 'LII',
 'L', 'LOW', 'LULU', 'LYB', 'MTB', 'TPL', 'MPC', 'MAR', 'MMC', 'MAS',
@@ -106,7 +106,7 @@ SP500_STOCKS = [
 #
 'CSIQ', 'AA', 'IIPR', 'MP', 'TAP', 'SMR', 'RGTI', 'QBTS', 'OKLO',
 'IONQ', 'NXE', 'CLS', 'ASML', 'BLDR', 'GFS', 'FLR', 'PAYC','LW', 'MOH',
-'EPAM', 'CPB', 'CAG', 'ZS', 'POOL', 'INSM',
+'EPAM', 'CPB', 'CAG', 'ZS', 'POOL', 'INSM', 'SATS',
 #
 'ESLT',
 ]
