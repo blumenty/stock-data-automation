@@ -1,0 +1,297 @@
+{
+  "generated_at": "2026-12-28 08:41 UTC",
+  "source": "Yahoo Finance daily data, indicators computed by Shazam",
+  "indices": {
+    "SPY": {
+      "last": 740.23,
+      "date": "2026-12-24",
+      "chg_1d_pct": 0.79,
+      "chg_5d_pct": 2.93,
+      "chg_21d_pct": 2.98,
+      "chg_63d_pct": -4.03,
+      "sma20": 722.45,
+      "sma50": 738.61,
+      "sma200": 737.04,
+      "vs_sma50_pct": 0.22,
+      "vs_sma200_pct": 0.43,
+      "sma50_above_sma200": true,
+      "days_since_50_200_cross": 301,
+      "sma50_slope_10d_pct": -1.53,
+      "rsi14": 56.8,
+      "macd": -2.029,
+      "macd_signal": -6.471,
+      "macd_hist": 4.442,
+      "macd_hist_rising": true,
+      "adx14": 24.8,
+      "plus_di": 29.5,
+      "minus_di": 27.7,
+      "atr14_pct": 1.61,
+      "bollinger_pctb": 0.78,
+      "from_52w_high_pct": -4.99,
+      "from_52w_low_pct": 17.13,
+      "high_52w": 779.09,
+      "realized_vol_20d_pct": 21.0,
+      "name": "S&P 500"
+    },
+    "QQQ": {
+      "last": 680.84,
+      "date": "2026-12-24",
+      "chg_1d_pct": 0.53,
+      "chg_5d_pct": 2.02,
+      "chg_21d_pct": 6.7,
+      "chg_63d_pct": -8.55,
+      "sma20": 657.03,
+      "sma50": 672.84,
+      "sma200": 688.55,
+      "vs_sma50_pct": 1.19,
+      "vs_sma200_pct": -1.12,
+      "sma50_above_sma200": false,
+      "days_since_50_200_cross": 7,
+      "sma50_slope_10d_pct": -2.59,
+      "rsi14": 56.6,
+      "macd": 1.275,
+      "macd_signal": -4.567,
+      "macd_hist": 5.842,
+      "macd_hist_rising": true,
+      "adx14": 19.4,
+      "plus_di": 31.9,
+      "minus_di": 23.5,
+      "atr14_pct": 2.32,
+      "bollinger_pctb": 0.85,
+      "from_52w_high_pct": -10.38,
+      "from_52w_low_pct": 21.95,
+      "high_52w": 759.66,
+      "realized_vol_20d_pct": 29.3,
+      "name": "Nasdaq 100"
+    },
+    "IWM": {
+      "last": 268.07,
+      "date": "2026-12-24",
+      "chg_1d_pct": 0.49,
+      "chg_5d_pct": 1.19,
+      "chg_21d_pct": 0.35,
+      "chg_63d_pct": -4.93,
+      "sma20": 268.5,
+      "sma50": 272.35,
+      "sma200": 280.38,
+      "vs_sma50_pct": -1.57,
+      "vs_sma200_pct": -4.39,
+      "sma50_above_sma200": false,
+      "days_since_50_200_cross": 25,
+      "sma50_slope_10d_pct": -1.06,
+      "rsi14": 49.3,
+      "macd": -2.063,
+      "macd_signal": -2.578,
+      "macd_hist": 0.515,
+      "macd_hist_rising": true,
+      "adx14": 23.5,
+      "plus_di": 23.0,
+      "minus_di": 28.2,
+      "atr14_pct": 1.64,
+      "bollinger_pctb": 0.48,
+      "from_52w_high_pct": -12.13,
+      "from_52w_low_pct": 11.88,
+      "high_52w": 305.09,
+      "realized_vol_20d_pct": 19.5,
+      "name": "Russell 2000"
+    },
+    "DIA": {
+      "last": 504.53,
+      "date": "2026-12-24",
+      "chg_1d_pct": 0.87,
+      "chg_5d_pct": 2.92,
+      "chg_21d_pct": 0.96,
+      "chg_63d_pct": -2.5,
+      "sma20": 499.22,
+      "sma50": 509.21,
+      "sma200": 508.61,
+      "vs_sma50_pct": -0.92,
+      "vs_sma200_pct": -0.8,
+      "sma50_above_sma200": true,
+      "days_since_50_200_cross": 301,
+      "sma50_slope_10d_pct": -0.85,
+      "rsi14": 53.5,
+      "macd": -3.261,
+      "macd_signal": -4.909,
+      "macd_hist": 1.647,
+      "macd_hist_rising": true,
+      "adx14": 21.5,
+      "plus_di": 28.8,
+      "minus_di": 28.5,
+      "atr14_pct": 1.37,
+      "bollinger_pctb": 0.63,
+      "from_52w_high_pct": -7.05,
+      "from_52w_low_pct": 11.77,
+      "high_52w": 542.81,
+      "realized_vol_20d_pct": 18.1,
+      "name": "Dow 30"
+    }
+  },
+  "breadth": {
+    "sectors_counted": 11,
+    "pct_sectors_above_sma50": 45.0,
+    "pct_sectors_above_sma200": 64.0,
+    "leaders_21d": [
+      "Communication Services (13.0%)",
+      "Technology (6.66%)",
+      "Industrials (4.98%)"
+    ],
+    "laggards_21d": [
+      "Materials (-0.88%)",
+      "Health Care (-1.75%)",
+      "Consumer Staples (-3.12%)"
+    ],
+    "sectors": [
+      {
+        "symbol": "XLC",
+        "name": "Communication Services",
+        "chg_21d_pct": 13.0,
+        "chg_63d_pct": 4.49,
+        "above_sma50": true,
+        "above_sma200": true
+      },
+      {
+        "symbol": "XLK",
+        "name": "Technology",
+        "chg_21d_pct": 6.66,
+        "chg_63d_pct": -14.63,
+        "above_sma50": false,
+        "above_sma200": false
+      },
+      {
+        "symbol": "XLI",
+        "name": "Industrials",
+        "chg_21d_pct": 4.98,
+        "chg_63d_pct": -0.45,
+        "above_sma50": true,
+        "above_sma200": false
+      },
+      {
+        "symbol": "XLRE",
+        "name": "Real Estate",
+        "chg_21d_pct": 3.93,
+        "chg_63d_pct": 8.69,
+        "above_sma50": true,
+        "above_sma200": true
+      },
+      {
+        "symbol": "XLE",
+        "name": "Energy",
+        "chg_21d_pct": 2.7,
+        "chg_63d_pct": 0.06,
+        "above_sma50": false,
+        "above_sma200": true
+      },
+      {
+        "symbol": "XLY",
+        "name": "Consumer Discretionary",
+        "chg_21d_pct": 1.1,
+        "chg_63d_pct": 7.64,
+        "above_sma50": true,
+        "above_sma200": true
+      },
+      {
+        "symbol": "XLU",
+        "name": "Utilities",
+        "chg_21d_pct": 0.67,
+        "chg_63d_pct": 10.58,
+        "above_sma50": true,
+        "above_sma200": false
+      },
+      {
+        "symbol": "XLF",
+        "name": "Financials",
+        "chg_21d_pct": -0.02,
+        "chg_63d_pct": 2.3,
+        "above_sma50": false,
+        "above_sma200": true
+      },
+      {
+        "symbol": "XLB",
+        "name": "Materials",
+        "chg_21d_pct": -0.88,
+        "chg_63d_pct": -0.14,
+        "above_sma50": false,
+        "above_sma200": false
+      },
+      {
+        "symbol": "XLV",
+        "name": "Health Care",
+        "chg_21d_pct": -1.75,
+        "chg_63d_pct": 6.32,
+        "above_sma50": false,
+        "above_sma200": true
+      },
+      {
+        "symbol": "XLP",
+        "name": "Consumer Staples",
+        "chg_21d_pct": -3.12,
+        "chg_63d_pct": 8.47,
+        "above_sma50": false,
+        "above_sma200": true
+      }
+    ],
+    "equal_vs_cap_weight_21d_pct": -1.13,
+    "small_vs_large_cap_21d_pct": -2.56
+  },
+  "risk_appetite": {
+    "discretionary_vs_staples_21d_pct": 4.36,
+    "high_yield_vs_treasuries_21d_pct": 0.92,
+    "stocks_vs_long_bonds_21d_pct": 5.34
+  },
+  "volatility": {
+    "vix": 17.14,
+    "vix_5d_change": -0.25,
+    "vix_1y_percentile": 43.0,
+    "vix_1y_low": 14.21,
+    "vix_1y_high": 35.89,
+    "vix_to_vix3m": 0.916,
+    "term_structure": "contango (normal)",
+    "spy_realized_vol_20d_pct": 21.0
+  },
+  "rates_cross_asset": {
+    "us10y_yield_pct": 5.03,
+    "us10y_21d_change_bp": 12.0,
+    "curve_10y_minus_3m_pct": 0.7,
+    "curve_inverted": false,
+    "dollar_21d_pct": 0.17,
+    "gold_21d_pct": 2.15,
+    "long_bonds_21d_pct": -2.23
+  },
+  "regime": {
+    "score": 26,
+    "label": "Risk-On",
+    "components": [
+      {
+        "name": "Trend (SPY/QQQ/IWM vs 50/200-day averages)",
+        "weight": 25,
+        "score": -33
+      },
+      {
+        "name": "Momentum (RSI, MACD)",
+        "weight": 15,
+        "score": 100
+      },
+      {
+        "name": "Breadth (sectors above 50/200-day)",
+        "weight": 20,
+        "score": 5
+      },
+      {
+        "name": "Volatility (VIX level, term structure)",
+        "weight": 20,
+        "score": 30
+      },
+      {
+        "name": "Risk appetite (XLY/XLP, HYG/IEF)",
+        "weight": 15,
+        "score": 60
+      },
+      {
+        "name": "Yield curve (10Y - 3M)",
+        "weight": 5,
+        "score": 70
+      }
+    ]
+  }
+}
