@@ -270,7 +270,11 @@ import time
 import json
 import requests
 
-GEMINI_MODEL = "gemini-2.5-flash-lite"
+import market_context
+
+GEMINI_MODEL = "gemini-2.5-flash"
+# Tried in order for the text analysis if the main model fails
+GEMINI_TEXT_FALLBACK_MODELS = ["gemini-2.5-flash-lite"]
 # Vision model for P&F chart analysis — must support multimodal/image input
 GEMINI_VISION_MODEL = "gemini-2.5-flash-lite"
 
@@ -758,13 +762,33 @@ def fetch_pnf_chart_image(output_dir='data'):
         return None, None
 
 
-def call_gemini_api(prompt, api_key, image_data=None, image_mime_type='image/gif', retries=3):
+def call_gemini_text(prompt, api_key):
+    """Text-only analysis: main model first, then the fallback models."""
+    for model in [GEMINI_MODEL] + GEMINI_TEXT_FALLBACK_MODELS:
+        text = call_gemini_api(prompt, api_key, model=model)
+        if text:
+            return clean_ai_html(text)
+        print(f"⚠️ {model} returned nothing, trying next model...")
+    return None
+
+
+def clean_ai_html(text):
+    """Strip markdown code fences and any <div> tags (the app reads the
+    analysis box up to the first closing </div>)."""
+    import re
+    text = re.sub(r"```[a-zA-Z]*", "", text)
+    text = re.sub(r"</?div[^>]*>", "", text, flags=re.IGNORECASE)
+    return text.strip()
+
+
+def call_gemini_api(prompt, api_key, image_data=None, image_mime_type='image/gif', retries=3,
+                    model=None):
     """Call Google Gemini API to generate analysis, optionally with an image.
     If a multimodal request is rejected (model does not support vision), automatically
     falls back to a text-only request so the analysis is never silently lost."""
     is_multimodal = image_data is not None
-    # Use vision-capable model when sending an image; lite model for text-only
-    model = GEMINI_VISION_MODEL if is_multimodal else GEMINI_MODEL
+    # Use vision-capable model when sending an image; main model for text-only
+    model = model or (GEMINI_VISION_MODEL if is_multimodal else GEMINI_MODEL)
     print(f"🤖 Calling Google Gemini API for analysis{'  (multimodal + P&F chart)' if is_multimodal else ''}...")
     print(f"   Model: {model}")
 
@@ -791,10 +815,11 @@ def call_gemini_api(prompt, api_key, image_data=None, image_mime_type='image/gif
             }
         ],
         "generationConfig": {
-            "temperature": 0.7,
+            "temperature": 0.4,
             "topK": 40,
             "topP": 0.95,
-            "maxOutputTokens": 2048
+            # gemini-2.5-flash counts its thinking tokens against this limit
+            "maxOutputTokens": 8192
         }
     }
 
@@ -814,7 +839,14 @@ def call_gemini_api(prompt, api_key, image_data=None, image_mime_type='image/gif
                 print(f"⚠️ Multimodal request rejected (HTTP {response.status_code}). "
                       "Falling back to text-only request...")
                 print(f"   Response: {response.text[:300]}")
-                return call_gemini_api(prompt, api_key, image_data=None, retries=retries)
+                return call_gemini_api(prompt, api_key, image_data=None, retries=retries,
+                                       model=GEMINI_MODEL)
+
+            # Rate limit: wait and retry
+            if response.status_code == 429:
+                print(f"⚠️ Gemini rate-limited (attempt {attempt}/{retries}). Retrying in {15 * attempt}s...")
+                time.sleep(15 * attempt)
+                continue
 
             # Raise for other HTTP errors
             response.raise_for_status()
@@ -847,7 +879,29 @@ def call_gemini_api(prompt, api_key, image_data=None, image_mime_type='image/gif
     return None
 
 
-def generate_html_report(data, ai_analysis, output_dir='data'):
+def _regime_html(market_ctx):
+    """Computed regime scorecard (outside the AI box so the app parser is unaffected)."""
+    regime = (market_ctx or {}).get('regime')
+    if not regime:
+        return ""
+    rows = "".join(
+        f"<tr><td>{c['name']}</td><td>{c['weight']}%</td><td>{c['score']:+d}</td></tr>"
+        for c in regime['components']
+    )
+    return f"""
+            <div class="section">
+                <h2>🧭 Market Regime (computed)</h2>
+                <p><b>{regime['label']}</b> — score {regime['score']:+d} on a -100 to +100 scale.
+                Source: {market_ctx.get('source', '')}, {market_ctx.get('generated_at', '')}.</p>
+                <table class="data-table regime-table">
+                    <thead><tr><th>Component</th><th>Weight</th><th>Score</th></tr></thead>
+                    <tbody>{rows}</tbody>
+                </table>
+            </div>
+"""
+
+
+def generate_html_report(data, ai_analysis, output_dir='data', market_ctx=None):
     """Generate HTML report with AI analysis"""
     
     if not data:
@@ -983,7 +1037,7 @@ def generate_html_report(data, ai_analysis, output_dir='data'):
         .badge-bull {{
             background: #10b981;
             color: white;
-        }}a
+        }}
         
         .badge-bear {{
             background: #ef4444;
@@ -1137,7 +1191,7 @@ def generate_html_report(data, ai_analysis, output_dir='data'):
                 </table>
                 </div>
             </div>
-            
+""" + _regime_html(market_ctx) + """
             <div class="section">
                 <h2>🤖 AI Analysis by Google Gemini</h2>
                 <div class="analysis-box">
@@ -1155,7 +1209,7 @@ def generate_html_report(data, ai_analysis, output_dir='data'):
         
         <div class="footer">
             <p>Generated automatically by Shazam Market Analyzer</p>
-            <p>Data source: MarketGauge.com | AI Analysis: Google Gemini</p>
+            <p>Data sources: MarketGauge.com, Yahoo Finance | AI Analysis: Google Gemini</p>
         </div>
     </div>
 </body>
@@ -1203,6 +1257,18 @@ def main():
     if not tsi_success:
         print("⚠️ Warning: Failed to update TSI history")
     
+    # Step 3b: Market context from Yahoo Finance (indicators, breadth, volatility, regime)
+    market_ctx = None
+    try:
+        market_ctx = market_context.build_market_context()
+        market_context.save_context(market_ctx)
+        if market_ctx.get('regime'):
+            print(f"📊 Regime: {market_ctx['regime']['label']} ({market_ctx['regime']['score']})")
+    except Exception as e:
+        print(f"⚠️ Warning: market context failed ({e}) — continuing with MarketGauge data only")
+        import traceback
+        traceback.print_exc()
+
     # Step 4: Generate AI analysis
     ai_analysis = None
     today_date = datetime.now().strftime('%Y-%m-%d')
@@ -1255,79 +1321,102 @@ State clearly that chart data was unavailable and no signal can be confirmed tod
 """
 
         # --- 4d: Main text-only analysis prompt ---
-        prompt = f"""You are analyzing market data from MarketGauge for {today_date}.
-
-Here is the current market data:
-
-{df.to_string()}
-
-IMPORTANT: Use ONLY the actual column values provided above. Each row represents:
-- Symbol: S&P 500 (SPY) or Nasdaq 100 (QQQ) etc.
-- Last: Current price
-- %Chg: Percent change today
-- %Hi: Percent from 52-week high
-- %Vol: Percent volume deviation
-- Phase: Current phase (BULLISH/BEARISH)
-- 5Day: 5-day performance %
-- 3Month: 3-month performance %
-- 6Month: 6-month performance %
-- YTD: Year-to-date performance %
-- TSI: True Strength Index value
-- RM50: 50-day moving average relative position
-- RM10: 10-day moving average relative position
-- TP-P: Price target positioning
-- TP-V: Volume target positioning
-
-Please provide a comprehensive market analysis report following this structure:
-
-## **Market Report - S&P 500 & Nasdaq 100**
-**Source: MarketGauge Big View | Date: {today_date}**
-
-### **S&P 500 (SPY)**
-Analyze using ONLY the SPY row data:
-- Short-term (5-day): [actual 5Day value] - Status and trend
-- Medium-term (3-month): [actual 3Month value] - Status and trend
-- Long-term (6-month): [actual 6Month value] - Status and trend
-- Technical indicators: Phase=[Phase], TSI=[TSI], RM50=[RM50], RM10=[RM10]
-
-### **Nasdaq 100 (QQQ)**
-Same structure using ONLY QQQ row data
-
-{pnf_section}
-
-### **Critical Comparison**
-- Compare 5-day, 3-month, 6-month performances
-- Compare technical indicators between SPY and QQQ
-- Identify divergences
-
-### **Summary**
-- Short-term outlook based on data
-- Medium-term outlook based on data
-- Long-term outlook based on data
-- **P&F Chart Signal:** {pnf_signal_summary.splitlines()[0]} — conclude Bullish / Bearish / Neutral
-- Key alerts or observations
-
-Be direct and specific. Use the exact numbers from the data table. Format for HTML display."""
+        prompt = build_analysis_prompt(today_date, df, market_ctx, pnf_section, pnf_signal_summary)
 
         # Text-only call — vision was handled separately above
-        ai_analysis = call_gemini_api(prompt, gemini_api_key)
-    
+        ai_analysis = call_gemini_text(prompt, gemini_api_key)
+
     # Step 5: Generate HTML report
-    html_success = generate_html_report(data, ai_analysis)
-    
+    html_success = generate_html_report(data, ai_analysis, market_ctx=market_ctx)
+
     if not html_success:
         print("❌ Failed to generate HTML report. Exiting.")
         sys.exit(1)
-    
+
     print("=" * 60)
     print("✅ Shazam Market Analyzer Completed Successfully!")
     print("=" * 60)
     print("\n📁 Generated files:")
     print("   - data/Shazam-market-daily.csv")
     print("   - data/Shazam-market-daily.html")
+    print("   - data/Shazam-market-context.json")
     print("   - data/shazam-tsi-history.csv")
     print("\n🌐 Access your reports at:")
     print("   https://github.com/blumenty/stock-data-automation/tree/main/data")
+
+
+ANALYSIS_SECTIONS = [
+    "Market Regime",
+    "S&P 500 (SPY)",
+    "Nasdaq 100 (QQQ)",
+    "Breadth & Leadership",
+    "Volatility, Credit & Rates",
+    "Point & Figure",
+    "Divergences & Risks",
+    "Summary",
+]
+
+
+def build_analysis_prompt(today_date, df, market_ctx, pnf_section, pnf_signal_summary):
+    ctx_block = (
+        market_context.context_for_prompt(market_ctx)
+        if market_ctx
+        else "Not available today (data fetch failed). Say so where it matters."
+    )
+    sections = "\n".join(f"<h3>{s}</h3>" for s in ANALYSIS_SECTIONS)
+    # Drop the markdown heading of the P&F block so it does not compete with the output headings
+    pnf_section = "\n".join(
+        line for line in pnf_section.splitlines() if not line.lstrip().startswith("#")
+    ).strip()
+
+    return f"""You are a senior market strategist writing the daily US market brief for {today_date} for a swing trader.
+Your job is to INTERPRET the data, not to repeat it. Every bullet must say what a number means and why it matters.
+
+=== SOURCE 1: MarketGauge Big View (their proprietary readings) ===
+{df.to_string()}
+
+Column meanings: Last=price, Pct_Change=% today, Pct_Hi=% from 52-week high, Pct_Vol=% volume vs average,
+Phase=MarketGauge trend phase (Bullish, Caution, Distribution, Bearish, Recovery, Accumulation),
+5Day/3Month/6Month/YTD=% performance, TSI=MarketGauge True Strength Index, RM50/RM10=50/10-day "Real Motion" momentum state,
+TP_P/TP_V=MarketGauge Triple Play price/volume leadership readings.
+
+=== SOURCE 2: Indicators computed from Yahoo Finance daily data (JSON) ===
+{ctx_block}
+
+Key to SOURCE 2:
+- indices.*: vs_sma50_pct/vs_sma200_pct = % above(+)/below(-) the 50/200-day average; sma50_slope_10d_pct = slope of the 50-day;
+  rsi14 (>70 overbought, <30 oversold); macd_hist (+ bullish, rising = improving); adx14 (>25 = trending, <20 = no trend) with plus_di/minus_di;
+  atr14_pct = typical daily range; bollinger_pctb (>1 above upper band, <0 below lower band); from_52w_high_pct; realized_vol_20d_pct.
+- breadth: share of the 11 sector ETFs above their 50/200-day averages; leaders/laggards over 21 days;
+  equal_vs_cap_weight_21d_pct (RSP/SPY: negative = rally driven by a few mega-caps); small_vs_large_cap_21d_pct (IWM/SPY).
+- risk_appetite: XLY/XLP, HYG/IEF and SPY/TLT ratio changes over 21 days (positive = risk-on).
+- volatility: VIX, its 1-year percentile, VIX/VIX3M (>1 backwardation = acute stress), SPY realized volatility.
+- rates_cross_asset: 10-year yield and 21-day change in basis points, 10Y-3M curve, dollar (UUP), gold, long bonds (TLT).
+- regime: a rules-based score from -100 (strong risk-off) to +100 (strong risk-on) with its components.
+
+=== SOURCE 3: S&P 500 Point & Figure ===
+{pnf_section}
+
+=== OUTPUT RULES ===
+- Output plain HTML only: no markdown, no code fences, no <div>, no <html>/<body>.
+- Use EXACTLY these section headings, in this order, each followed by ONE <ul> with 3-6 <li> bullets:
+{sections}
+- Bullets are plain sentences; you may use <b> for the key phrase. Cite the exact numbers you rely on.
+- When sources disagree (e.g. MarketGauge phase vs the 200-day average, price vs breadth, index vs equal-weight), call it out explicitly — that is the most valuable part.
+- Do not invent numbers that are not in the sources. If a source is missing, say so in one bullet and move on.
+
+Section guidance:
+- Market Regime: state the regime score and label, which components drive it, and whether MarketGauge agrees.
+- S&P 500 (SPY) / Nasdaq 100 (QQQ): trend (averages + slope + ADX), momentum (RSI, MACD), extension (Bollinger, ATR, 52-week high),
+  and the MarketGauge phase/RM/TSI read. Name the key levels: 50-day, 200-day, 52-week high.
+- Breadth & Leadership: participation (sectors above averages, equal vs cap weight, small caps), offensive vs defensive leadership.
+- Volatility, Credit & Rates: VIX level/percentile/term structure, credit (HYG/IEF), yields and the curve, dollar and gold — and what they imply for equities.
+- Point & Figure: is a signal active, is it corroborated, and does it agree with the other sources. Use: {pnf_signal_summary.splitlines()[0]}
+- Divergences & Risks: the 3-5 most important conflicts or risks, most important first.
+- Summary: overall bias (Bullish / Neutral / Bearish) with confidence (low/medium/high) for short term (days-2 weeks) and medium term (1-3 months);
+  what to do as a swing trader (e.g. favor new longs, be selective, tighten stops, stay defensive); and what would change the view (specific levels or readings).
+"""
+
 
 if __name__ == "__main__":
     main()

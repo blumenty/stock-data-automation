@@ -44,6 +44,7 @@ jobs:
         git add data/Shazam-market-daily.csv
         git add data/Shazam-market-daily.html
         git add data/shazam-tsi-history.csv
+        [ -f data/Shazam-market-context.json ] && git add data/Shazam-market-context.json || true
         [ -f data/pnf-chart-latest.png ] && git add data/pnf-chart-latest.png || true
         [ -f data/pnf-chart-crop.png ] && git add data/pnf-chart-crop.png || true
         [ -f data/pnf-state.csv ] && git add data/pnf-state.csv || true
@@ -66,6 +67,7 @@ jobs:
           data/Shazam-market-daily.csv
           data/Shazam-market-daily.html
           data/shazam-tsi-history.csv
+          data/Shazam-market-context.json
           data/pnf-chart-latest.png
           data/pnf-chart-crop.png
           data/pnf-state.csv
