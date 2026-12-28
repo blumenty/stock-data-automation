@@ -188,7 +188,7 @@
     <div class="container">
         <div class="header">
             <h1>📊 Market Analysis Report</h1>
-            <div class="date">2026-12-28 • 08:42:20 UTC</div>
+            <div class="date">2026-12-28 • 13:13:52 UTC</div>
         </div>
         
         <div class="content">
@@ -321,7 +321,7 @@
             <div class="section">
                 <h2>🧭 Market Regime (computed)</h2>
                 <p><b>Risk-On</b> — score +26 on a -100 to +100 scale.
-                Source: Yahoo Finance daily data, indicators computed by Shazam, 2026-12-28 08:41 UTC.</p>
+                Source: Yahoo Finance daily data, indicators computed by Shazam, 2026-12-28 13:13 UTC.</p>
                 <table class="data-table regime-table">
                     <thead><tr><th>Component</th><th>Weight</th><th>Score</th></tr></thead>
                     <tbody><tr><td>Trend (SPY/QQQ/IWM vs 50/200-day averages)</td><td>25%</td><td>-33</td></tr><tr><td>Momentum (RSI, MACD)</td><td>15%</td><td>+100</td></tr><tr><td>Breadth (sectors above 50/200-day)</td><td>20%</td><td>+5</td></tr><tr><td>Volatility (VIX level, term structure)</td><td>20%</td><td>+30</td></tr><tr><td>Risk appetite (XLY/XLP, HYG/IEF)</td><td>15%</td><td>+60</td></tr><tr><td>Yield curve (10Y - 3M)</td><td>5%</td><td>+70</td></tr></tbody>
@@ -333,66 +333,59 @@
                 <div class="analysis-box">
 <h3>Market Regime</h3>
 <ul>
-  <li><b>Risk-On score of 26</b> drives the regime label, heavily supported by strong momentum and positive risk appetite while being weighed down by negative trend components.</li>
-  <li><b>Momentum components score 100</b>, reflecting robust MACD histograms and healthy RSI readings that overshadow underlying structural trend weaknesses.</li>
-  <li><b>Yield curve sits at 0.7%</b> and contributes a positive score of 70, reflecting normal slope dynamics without immediate curve inversion stress.</li>
-  <li><b>MarketGauge model conflict</b> arises as the regime score sits at +26 (Risk-On), while SPY sits in a Bullish phase with a BEAR 50-day Real Motion state, highlighting cross-asset structural hesitation.</li>
+  <li><b>Risk-On regime score of 26</b> indicates a positive environment overall, driven heavily by strong momentum and risk appetite readings despite conflicting underlying trends.</li>
+  <li><b>Momentum score of 100</b> provides the primary bullish engine, completely offsetting lagging trend components in the composite calculation.</li>
+  <li><b>Trend score of -33</b> reveals a notable internal contradiction, as major indices continue to wrestle with downward-sloping 50-day moving averages.</li>
+  <li><b>MarketGauge Phase Bullish! status for SPY</b> contrasts sharply with its BEAR 50-day Real Motion reading, highlighting a split between absolute price action and short-term momentum.</li>
 </ul>
-
 <h3>S&P 500 (SPY)</h3>
 <ul>
-  <li><b>Price of 740.23</b> trades above its 50-day average of 738.61 by 0.22% and its 200-day average of 737.04 by 0.43%, though the 50-day slope is declining at -1.53%.</li>
-  <li><b>RSI at 56.8 and MACD histogram at 4.442</b> indicate building positive momentum, supported by a rising MACD histogram and an ADX of 24.8 that signals a developing trend.</li>
-  <li><b>Bollinger %B of 0.78</b> places price comfortably below the upper band while ATR is 1.61%, leaving SPY 4.99% below its 52-week high of 779.09.</li>
-  <li><b>MarketGauge Bullish! phase</b> pairs with a BEAR 50-day Real Motion and a TSI of -1.51, confirming a short-term price bounce within a broader intermediate momentum consolidation.</li>
+  <li><b>Trading at 740.23</b>, SPY sits just above its 50-day average of 738.61 and 200-day average of 737.04, demonstrating fragile long-term structural support.</li>
+  <li><b>RSI of 56.8 and MACD histogram of 4.442</b> reflect stable buying pressure and positive momentum without entering overbought territory.</li>
+  <li><b>Bollinger %B at 0.78 and ATR of 1.61%</b> show room to run toward the 52-week high of 779.09, which sits 4.99% overhead.</li>
+  <li><b>MarketGauge Bullish! phase and BULL+ volume leadership</b> confirm underlying institutional sponsorship despite a negative 50-day Real Motion state (BEAR).</li>
 </ul>
-
 <h3>Nasdaq 100 (QQQ)</h3>
 <ul>
-  <li><b>Price of 680.84</b> sits 1.19% above its 50-day average of 672.84 but 1.12% below its 200-day average of 688.55, with a declining 50-day slope of -2.59%.</li>
-  <li><b>RSI at 56.6 and MACD histogram at 5.842</b> demonstrate strong momentum recovery over the past 21 days (6.7%), though ADX at 19.4 shows a lack of a definitive trend.</li>
-  <li><b>Bollinger %B of 0.85</b> shows the index pressing toward the upper band with a 2.32% ATR, leaving it 10.38% below the 52-week high of 759.66.</li>
-  <li><b>MarketGauge Recovery phase</b> matches a BULL 50-day Real Motion state and a TSI of -3.82, underscoring strong relative recovery momentum despite sitting under the 200-day average.</li>
+  <li><b>Price at 680.84</b> trades comfortably above the 50-day average of 672.84 by 1.19%, but remains 1.12% below the 200-day average of 688.55.</li>
+  <li><b>RSI of 56.6 and MACD histogram at 5.842</b> underscore robust upside momentum, supported by a rising MACD signal.</li>
+  <li><b>ADX of 19.4 indicates a lack of a strong trend</b>, warning swing traders that choppy price action could persist despite the recent 21-day gain of 6.7%.</li>
+  <li><b>MarketGauge Recovery phase with RECO! price trend</b> shows the index is actively trying to mend its longer-term damage, backed by BULL+ volume readings.</li>
 </ul>
-
 <h3>Breadth & Leadership</h3>
 <ul>
-  <li><b>Sector participation remains narrow</b> with only 45.0% of the 11 sectors trading above their 50-day moving averages, though 64.0% remain above their 200-day averages.</li>
-  <li><b>Communication Services and Technology lead</b> over the 21-day window with gains of 13.0% and 6.66% respectively, dwarfing lagging sectors like Materials (-0.88%) and Consumer Staples (-3.12%).</li>
-  <li><b>Equal-weight underperformance</b> is evident with the equal vs cap-weight 21-day change at -1.13%, proving that mega-cap concentration drives current index strength.</li>
-  <li><b>Small-cap relative weakness</b> persists as small vs large-cap 21-day performance drops -2.56%, signaling a lack of broad speculative risk appetite underneath the large-cap surface.</li>
+  <li><b>Sectors above the 50-day average at 45.0%</b> show that participation is narrow, with fewer than half of the sectors confirming the broader market's strength.</li>
+  <li><b>Communication Services (+13.0%) and Technology (+6.66%)</b> dominate 21-day leadership, proving that mega-cap growth is doing the heavy lifting.</li>
+  <li><b>Equal-weight vs. cap-weight underperformance (-1.13%) and small-caps lagging (-2.56%)</b> confirm a narrow, top-heavy rally rather than broad health.</li>
+  <li><b>Defensive laggards like Health Care (-1.75%) and Consumer Staples (-3.12%)</b> indicate that risk appetite remains active as capital rotates toward growth.</li>
 </ul>
-
 <h3>Volatility, Credit & Rates</h3>
 <ul>
-  <li><b>VIX at 17.14</b> sits at the 43rd percentile of its 1-year range with a 5-day change of -0.25, reflecting calm options pricing and normal contango term structure (VIX/VIX3M at 0.916).</li>
-  <li><b>High yield vs treasuries</b> gained 0.92% over 21 days, supporting the risk-on scorecard by showing stable credit spreads and healthy risk appetite.</li>
-  <li><b>US 10-year yield at 5.03%</b> rose 12 basis points over 21 days, while gold advanced 2.15% and the US dollar rose 0.17%, creating a cross-asset backdrop of elevated nominal yields.</li>
-  <li><b>Stocks vs long bonds</b> outperformed by 5.34% over 21 days despite long bonds sliding -2.23%, indicating equities continue to absorb higher benchmark yields without immediate multiple contraction.</li>
+  <li><b>VIX at 17.08 (42nd percentile) with contango term structure</b> shows a calm options market with zero indication of near-term systemic stress.</li>
+  <li><b>High yield vs. treasuries gaining 0.92% over 21 days</b> points to healthy credit conditions and a willingness to embrace risk.</li>
+  <li><b>US 10-year yield at 5.03% with a 12 bps monthly rise</b> continues to exert background pressure on equities, though the 10Y-3M curve remains positively sloped at 0.7%.</li>
+  <li><b>Gold up 2.15% alongside steady equities</b> signals simultaneous safe-haven accumulation and growth appetite, while the dollar edges up 0.17%.</li>
 </ul>
-
 <h3>Point & Figure</h3>
 <ul>
-  <li><b>Today active column is X with 4 boxes</b>, continuing directly from the previous session's 4-box X column without a reversal.</li>
-  <li><b>Uptrend signal is active</b> because the column exceeds the threshold of 3 boxes in a new column.</li>
-  <li><b>Signal is corroborated</b> by reaching 4+ boxes in the same column, validating the continuation of the current X column expansion.</li>
-  <li><b>Directional bias is bullish</b> on the P&F chart, agreeing with SPY's short-term price bounce and MarketGauge's Bullish! phase classification.</li>
+  <li><b>Today active column = X with 4 boxes</b> confirms an ongoing column extension from the previous session without a reversal.</li>
+  <li><b>Signal is active and corroborated</b> because the 4-box depth exceeds the 3-box threshold required for a valid trend signal.</li>
+  <li><b>Directional bias is bullish</b>, matching the broader positive momentum indicators and short-term price strength across major equity benchmarks.</li>
+  <li><b>Agreement with other sources</b> is generally supportive on price direction, though P&F's bullish stance contrasts with lagging 50-day moving average slopes.</li>
 </ul>
-
 <h3>Divergences & Risks</h3>
 <ul>
-  <li><b>Trend vs Momentum divergence</b> shows SPY and QQQ generating positive short-term momentum (MACD rising, RSI near 56) while their 50-day slopes remain negative (-1.53% and -2.59%).</li>
-  <li><b>Narrow breadth conflict</b> features a Risk-On regime score of 26 and Bullish/Recovery phases alongside weak sector participation, where only 45% of sectors sit above their 50-day averages.</li>
-  <li><b>Cap-weight vs Equal-weight split</b> highlights that market gains are heavily driven by mega-caps, evidenced by the equal-weight relative performance drop of -1.13% over 21 days.</li>
-  <li><b>Small-cap lag</b> is pronounced with small vs large-cap 21-day performance at -2.56% and IWM in a Bearish phase, conflicting with large-cap optimism.</li>
+  <li><b>Price versus 50-day slope conflict</b> shows SPY and QQQ trading above their 50-day averages while the 10-day slope of those same averages remains negative (-1.53% and -2.59%), warning of persistent medium-term overhead drag.</li>
+  <li><b>Narrow breadth divergence</b> highlights the risk of a headline-driven trap, as only 45% of sectors sit above their 50-day averages while cap-weighting masks underlying weakness.</li>
+  <li><b>Small-cap lag (-2.56% vs large caps)</b> demonstrates that true risk appetite is restricted to large-cap tech and communication services rather than economic cyclicals.</li>
+  <li><b>High 10-year yield at 5.03%</b> acts as a persistent valuation headwind that could abruptly derail equity momentum if yields break higher.</li>
 </ul>
-
 <h3>Summary</h3>
 <ul>
-  <li><b>Overall bias is neutral-bullish</b> with low-to-medium confidence for the short term (days to 2 weeks) and medium term (1 to 3 months), balancing strong momentum against narrow breadth.</li>
-  <li><b>Swing traders should favor selective longs</b> in leading sectors like Communication Services and Technology while maintaining disciplined risk management given negative 50-day slopes.</li>
-  <li><b>Tighten stops on recent swing entries</b>, particularly given that small caps (IWM at 268.07) and breadth participation remain sluggish beneath the surface.</li>
-  <li><b>Change the view if breadth deteriorates</b> below current levels or if SPY breaks decisively below its 50-day moving average (738.61), which would invalidate the short-term recovery.</li>
+  <li><b>Overall bias is Neutral to Bullish</b> with medium confidence for the short term (days to 2 weeks) and low confidence for the medium term (1 to 3 months) due to mixed breadth.</li>
+  <li><b>Swing trader action plan</b> favors selective long setups in confirmed leaders like Technology and Communication Services while keeping stop-losses tight.</li>
+  <li><b>Risk management priority</b> dictates avoiding laggard sectors and small caps (IWM Bearish phase) until breadth expands past 50%.</li>
+  <li><b>Change of view trigger</b> would occur if SPY decisively loses its 200-day average (737.04) or if sector breadth drops below 35%, which would force an immediate shift to a defensive posture.</li>
 </ul>
                 </div>
             </div>

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28 08:41 UTC",
+  "generated_at": "2026-12-28 13:13 UTC",
   "source": "Yahoo Finance daily data, indicators computed by Shazam",
   "indices": {
     "SPY": {
@@ -240,12 +240,12 @@
     "stocks_vs_long_bonds_21d_pct": 5.34
   },
   "volatility": {
-    "vix": 17.14,
-    "vix_5d_change": -0.25,
-    "vix_1y_percentile": 43.0,
+    "vix": 17.08,
+    "vix_5d_change": -0.31,
+    "vix_1y_percentile": 42.0,
     "vix_1y_low": 14.21,
     "vix_1y_high": 35.89,
-    "vix_to_vix3m": 0.916,
+    "vix_to_vix3m": 0.913,
     "term_structure": "contango (normal)",
     "spy_realized_vol_20d_pct": 21.0
   },
