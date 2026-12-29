@@ -1,27 +1,31 @@
 {
-  "last_update": "2026-12-29T02:01:03.607770",
-  "start_time": "2026-12-29T01:05:58.700991",
-  "duration_seconds": 3304.906779,
-  "ta_symbols": 266,
-  "etf_il_symbols": 16,
-  "total_symbols": 282,
+  "last_update": "2026-12-29T16:38:19.930032",
+  "start_time": "2026-12-29T13:48:07.668719",
+  "duration_seconds": 10212.261313,
+  "ta125_symbols": 0,
+  "sp500_symbols": 549,
+  "etf_symbols": 105,
+  "total_symbols": 654,
   "status": "success",
-  "latest_day_coverage": {
-    "ta": {
-      "latest_day": "2026-12-28",
-      "symbols_with_latest_day": 263,
-      "symbols": 266,
-      "coverage": 0.989
+  "services": {
+    "ta125_service": "Yahoo Finance",
+    "sp500_service": "Polygon.io",
+    "etf_service": "Polygon.io",
+    "polygon_health": {
+      "isHealthy": true,
+      "responseTime": 218.743,
+      "status": "Connected",
+      "apiLimitRemaining": null,
+      "testSymbol": "AAPL"
     },
-    "etf_il": {
-      "latest_day": "2026-12-28",
-      "symbols_with_latest_day": 14,
-      "symbols": 16,
-      "coverage": 0.875
+    "yahoo_health": {
+      "status": "Available",
+      "service": "Yahoo Finance"
     }
   },
-  "services": {
-    "ta_service": "Yahoo Finance",
-    "etf_il_service": "Yahoo Finance"
+  "api_info": {
+    "polygon_api_key_present": true,
+    "polygon_rate_limit": "5 requests/minute (free tier) with 12s minimum delays",
+    "yahoo_rate_limit": "15 requests/minute with 25-30s delays"
   }
 }
